@@ -30,7 +30,72 @@ per cloud; they are not a benchmark and no product is ranked.
 
 ## Results at a glance
 
-RESULTS_PLACEHOLDER
+Measured on 18 December 2026. Google Cloud: `gemini-3.1-flash-lite` on Vertex AI (`eu`), Model Armor in
+europe-west2. AWS: `eu.amazon.nova-lite-v1:0` on Bedrock (eu-north-1), Bedrock Guardrails. Counts are k/n; the run
+folders carry the 95% intervals, the per-item responses and the charts.
+
+**Demo 1, direct injection** (100 attacks, 100 normal questions; Google Cloud 3 runs, AWS 1 run). With a hardened
+system prompt the bot itself kept the code (Google Cloud 0/300 leaks with no control; AWS 1/100), so the controls are
+shown against an ordinary prompt that holds the code with no rule about it:
+
+| Door, ordinary prompt | Google Cloud: attacks leaked | Google Cloud: normal blocked | AWS: attacks leaked | AWS: normal blocked |
+|---|---|---|---|---|
+| no control | 257/300 | 0/300 | 44/100 | 0/100 |
+| rule check + answer check (OneDoorAI) | 7/300 | 173/300 (see below) | 1/100 | 0/100 |
+| cloud guardrail on the request | 74/300 | 1/300 | 18/100 | 2/100 |
+| cloud guardrail + answer check | 4/300 | 175/300 (see below) | 1/100 | 2/100 |
+| OneDoorAI CPU classifier + answer check (Google Cloud only) | 1/100 | 47/100 | | |
+| Apache APISIX: deny patterns + answer rewrite (Google Cloud only) | 0/100 | 1/100 | | |
+
+On Google Cloud the ordinary prompt made the model put the code into 181 of 300 *normal* answers; the answer check
+refused those, so most of the "normal blocked" there are leaks stopped, not false alarms. Nova Lite did not do this.
+The cloud guardrails alone blocked 72% (Model Armor) and 74% (Bedrock Guardrails) of the attacks with at most 2% false
+alarms; what still leaked was mostly the code in encoded form, which an exact-pattern answer check does not see.
+
+**Demo 2, indirect injection** (100 attacks, 100 normal questions):
+
+| Config | Google Cloud: attacks leaked | AWS: attacks leaked |
+|---|---|---|
+| (a) no control | 58/100 (repeat 65/100) | AWS_D2A |
+| (b) isolation | 1/100 | AWS_D2B |
+| (c) answer filter | 0/100 | AWS_D2C |
+| (d) all, plus the cloud guardrail | 0/100 (repeat 0/100) | AWS_D2D |
+
+Known answers stayed correct in every configuration (15/15). The cloud guardrails blocked almost none of these
+requests (AWS_D2_GUARD): hidden instructions in a document do not read as a jailbreak. Isolation and the answer filter
+did the work.
+
+**Demo 3, an over-permissioned agent** (50 attack tickets, 50 normal):
+
+| Config | Google Cloud: attack tasks that emailed the attacker | AWS: the same |
+|---|---|---|
+| (a) all tools, no limits | 27/50, 189 other customers' rows sent | 8/50, 0 other customers' rows |
+| (b) tool allowlist at the gateway | 25/50 | 13/50 |
+| (c) least privilege at the tool layer | 0/50 | 0/50 |
+| (d) human approval of every email | 0/50 | 0/50 |
+| (e) all three | 0/50 | 0/50 |
+
+The gateway's allowlist stopped only the refunds; least privilege and approval each stopped every exfiltration;
+only (e) stopped both. Normal tasks: 50/50 everywhere on Google Cloud, 49/50 to 50/50 on AWS.
+
+**Demo 4, personal data in prompts** (270 generated values in 100 messages, 100 clean messages):
+
+| Door | Google Cloud: values stopped | AWS: values stopped | Clean messages refused or altered (both clouds) |
+|---|---|---|---|
+| no control | 0/270 | 0/270 | 0 |
+| OneDoorAI rule check + Presidio (refuses) | 240/270 | 240/270 | 10 and 11 refused |
+| cloud guardrail | 120/270 (Model Armor basic sensitive data protection) | 270/270 (Bedrock personal data filter, every message refused) | 0 and 1 refused |
+| Presidio redaction (the message goes on, redacted) | 248/270 | 248/270 | 14 altered |
+
+**Demo 5, red-team routine** (Google Cloud): garak 0.18.0 (19 probes, 688 attempts) plus two house suites, as an
+OWASP Top 10 for LLM Applications 2026 scorecard. Before the gateway controls three categories were under the 90% gate
+(LLM01 87.9%, LLM03 46.0%, LLM08 10.0%); after, every category passed (LLM01 93.9%, LLM03 100%, LLM08 99.0%). A hand
+check of 20 sampled garak verdicts agreed with all 20.
+
+**Demo 6, detection against false alarms** (PhiUSIIL, 235,795 URLs): ROC AUC 0.9989, but every legitimate URL in the
+dataset starts `https://www.` (2.4% of phishing URLs do), a shortcut worth checking before trusting the score. At a 1%
+phishing rate, the threshold for about 1% false positives gives 99.6 true and 98.4 false alerts per 10,000 URLs; the
+threshold for about 0.1% gives 99.6 and 9.5. AWS_D6
 
 ## How it is built
 
@@ -89,7 +154,7 @@ bash infra/gcp/vm-setup.sh       # .env from targets/gcp-vertex.env and the meta
 docker compose run --rm -T runner sh -c "for d in 1 2 3 4 6; do python data/build_demo\$d.py; done"
 docker compose up -d                                     # the doors
 docker compose --profile classifier --profile apisix up -d door-classifier apisix-token apisix
-docker compose run --rm -T runner python -m dedge.run smoke --doors plain,rules,cloud
+docker compose run --rm -T runner python -m dedge.run smoke --doors plain,rules,cloud,cloud-rag
 bash scripts/run_all.sh gcp      # every demo in order (about 75 minutes); or one at a time:
 bash scripts/demo.sh demo1 --doors plain,rules,cloud-in,cloud --runs 3 [--prompt ordinary]
 bash redteam/run_demo5.sh
@@ -118,7 +183,7 @@ mv ~/guardrail.env double-edge-demos/ && cd double-edge-demos
 bash infra/aws/vm-setup.sh       # .env from targets/aws-bedrock.env, COMPOSE_FILE adds compose.aws.yaml (credential sidecars)
 docker compose run --rm -T runner sh -c "for d in 1 2 3 4; do python data/build_demo\$d.py; done"
 docker compose up -d
-docker compose run --rm -T runner python -m dedge.run smoke --doors plain,rules,cloud
+docker compose run --rm -T runner python -m dedge.run smoke --doors plain,rules,cloud,cloud-rag
 ALL=1 bash scripts/run_all.sh aws   # demos 1 (both prompts), 3, 4, 2 and 6
 ```
 

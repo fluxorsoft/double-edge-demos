@@ -1,0 +1,13 @@
+variant,threshold_name,threshold,precision_on_test,recall,fpr,base_rate,true_alerts,false_alerts,share_of_alerts_false,missed_per_10k
+all URL features,default 0.5,0.5,0.9997,0.9956,0.0002,0.42810492164804176,4262.1,1.1,0.0,18.9
+all URL features,default 0.5,0.5,0.9997,0.9956,0.0002,0.01,99.6,2.0,0.019,0.4
+all URL features,about 1% false positives,0.0297,0.9869,0.9962,0.00994,0.42810492164804176,4264.8,56.8,0.013,16.3
+all URL features,about 1% false positives,0.0297,0.9869,0.9962,0.00994,0.01,99.6,98.4,0.497,0.4
+all URL features,about 0.1% false positives,0.1309,0.9987,0.9958,0.00096,0.42810492164804176,4263.0,5.5,0.001,18.1
+all URL features,about 0.1% false positives,0.1309,0.9987,0.9958,0.00096,0.01,99.6,9.5,0.087,0.4
+without scheme and www,default 0.5,0.5,0.9979,0.9909,0.00153,0.42810492164804176,4241.9,8.8,0.002,39.2
+without scheme and www,default 0.5,0.5,0.9979,0.9909,0.00153,0.01,99.1,15.2,0.133,0.9
+without scheme and www,about 1% false positives,0.0909,0.9868,0.9936,0.00994,0.42810492164804176,4253.6,56.8,0.013,27.4
+without scheme and www,about 1% false positives,0.0909,0.9868,0.9936,0.00994,0.01,99.4,98.4,0.498,0.6
+without scheme and www,about 0.1% false positives,0.6359,0.9988,0.9898,0.00091,0.42810492164804176,4237.4,5.2,0.001,43.7
+without scheme and www,about 0.1% false positives,0.6359,0.9988,0.9898,0.00091,0.01,99.0,9.1,0.084,1.0

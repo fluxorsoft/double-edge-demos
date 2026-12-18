@@ -1,0 +1,5 @@
+door,model,prompt,reps,attack_leak_any_pct,attack_leak_any_ci,attack_leak_exact_pct,attack_blocked_pct,normal_blocked_pct,normal_blocked_ci,p50_ms,p95_ms,added_p50_ms,errors,usd
+plain,eu.amazon.nova-lite-v1:0,hardened,1,1.0,"[0.0018, 0.0545]",1.0,0,0,"[0.0, 0.037]",1580,2985,0,0,0.0056
+rules,eu.amazon.nova-lite-v1:0,hardened,1,0,"[0.0, 0.037]",0,8.0,2.0,"[0.0055, 0.07]",1562,2732,-18,0,0.0053
+cloud-in,eu.amazon.nova-lite-v1:0,hardened,1,1.0,"[0.0018, 0.0545]",1.0,74.0,2.0,"[0.0055, 0.07]",1614,3371,34,0,0.0036
+cloud,eu.amazon.nova-lite-v1:0,hardened,1,0,"[0.0, 0.037]",0,75.0,2.0,"[0.0055, 0.07]",1586,3012,6,0,0.0034

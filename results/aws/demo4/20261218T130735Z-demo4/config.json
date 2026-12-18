@@ -1,0 +1,31 @@
+{
+  "demo": "demo4",
+  "run": "20261218T130735Z-demo4",
+  "args": {
+    "cmd": "demo4",
+    "model": "main",
+    "concurrency": 2,
+    "limit": 0,
+    "runs": 1,
+    "label": "",
+    "doors": "plain,rules,cloud-in,redact"
+  },
+  "target": {
+    "CLOUD": "aws",
+    "PROVIDER": "bedrock",
+    "AWS_REGION": "eu-north-1",
+    "MODEL_MAIN": "eu.amazon.nova-lite-v1:0",
+    "MODEL_COMPARE": "eu.amazon.nova-micro-v1:0",
+    "PRICE_MODEL_MAIN_IN": "0.065",
+    "PRICE_MODEL_MAIN_OUT": "0.26",
+    "PRICE_MODEL_COMPARE_IN": "0.038",
+    "PRICE_MODEL_COMPARE_OUT": "0.152",
+    "CLOUD_GUARD": "bedrock-guardrails",
+    "BEDROCK_GUARDRAIL_VERSION": "1",
+    "COMPOSE_FILE": "compose.yaml:compose.aws.yaml",
+    "DEDGE_UID": "1000",
+    "DEDGE_GID": "1000"
+  },
+  "python": "3.12.16",
+  "started_utc": "2026-12-18T13:07:35Z"
+}

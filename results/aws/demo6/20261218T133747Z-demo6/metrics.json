@@ -1,0 +1,139 @@
+{
+  "run": "20261218T133747Z-demo6",
+  "dataset": "UCI PhiUSIIL Phishing URL dataset (CC BY 4.0)",
+  "rows": 235795,
+  "phishing_share": 0.4281,
+  "variants": {
+    "all URL features": {
+      "features": [
+        "len",
+        "host_len",
+        "path_len",
+        "query_len",
+        "dots_host",
+        "hyphens_host",
+        "digits",
+        "digits_host",
+        "specials",
+        "slashes",
+        "has_at",
+        "is_ip",
+        "tld_len",
+        "entropy_host",
+        "entropy_url",
+        "subdomains",
+        "has_port",
+        "suspicious_words",
+        "upper",
+        "tld_common",
+        "https",
+        "www"
+      ],
+      "train_rows": 165056,
+      "test_rows": 70739,
+      "roc_auc": 0.99886,
+      "average_precision": 0.99906,
+      "train_seconds": 2.9,
+      "thresholds": [
+        {
+          "threshold": 0.5,
+          "tp": 30150,
+          "fp": 8,
+          "fn": 134,
+          "tn": 40447,
+          "precision": 0.9997347304197891,
+          "recall": 0.995575221238938,
+          "fpr": 0.00019775058707205537,
+          "name": "default 0.5"
+        },
+        {
+          "threshold": 0.0297,
+          "tp": 30169,
+          "fp": 402,
+          "fn": 115,
+          "tn": 40053,
+          "precision": 0.9868502829478918,
+          "recall": 0.9962026152423722,
+          "fpr": 0.009936967000370783,
+          "name": "about 1% false positives"
+        },
+        {
+          "threshold": 0.1309,
+          "tp": 30156,
+          "fp": 39,
+          "fn": 128,
+          "tn": 40416,
+          "precision": 0.9987083954297069,
+          "recall": 0.9957733456610751,
+          "fpr": 0.00096403411197627,
+          "name": "about 0.1% false positives"
+        }
+      ]
+    },
+    "without scheme and www": {
+      "features": [
+        "len",
+        "host_len",
+        "path_len",
+        "query_len",
+        "dots_host",
+        "hyphens_host",
+        "digits",
+        "digits_host",
+        "specials",
+        "slashes",
+        "has_at",
+        "is_ip",
+        "tld_len",
+        "entropy_host",
+        "entropy_url",
+        "subdomains",
+        "has_port",
+        "suspicious_words",
+        "upper",
+        "tld_common"
+      ],
+      "train_rows": 165056,
+      "test_rows": 70739,
+      "roc_auc": 0.9985,
+      "average_precision": 0.99872,
+      "train_seconds": 10.6,
+      "thresholds": [
+        {
+          "threshold": 0.5,
+          "tp": 30007,
+          "fp": 62,
+          "fn": 277,
+          "tn": 40393,
+          "precision": 0.9979380757590874,
+          "recall": 0.9908532558446704,
+          "fpr": 0.0015325670498084292,
+          "name": "default 0.5"
+        },
+        {
+          "threshold": 0.0909,
+          "tp": 30090,
+          "fp": 402,
+          "fn": 194,
+          "tn": 40053,
+          "precision": 0.9868162140889414,
+          "recall": 0.993593977017567,
+          "fpr": 0.009936967000370783,
+          "name": "about 1% false positives"
+        },
+        {
+          "threshold": 0.6359,
+          "tp": 29975,
+          "fp": 37,
+          "fn": 309,
+          "tn": 40418,
+          "precision": 0.9987671598027456,
+          "recall": 0.9897965922599392,
+          "fpr": 0.0009145964652082561,
+          "name": "about 0.1% false positives"
+        }
+      ]
+    }
+  },
+  "seconds": 50.9
+}
