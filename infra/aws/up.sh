@@ -50,10 +50,10 @@ echo "SG=$SG" > "$STATE/ids.env"
 $A ec2 import-key-pair --key-name $NAME-key --public-key-material fileb://"$KEY.pub" \
   --tag-specifications "ResourceType=key-pair,Tags=[{Key=purpose,Value=whitepaper-demo}]" >/dev/null
 
-AMI=$($A ec2 describe-images --owners 136693071363 --filters 'Name=name,Values=debian-12-amd64-*' Name=architecture,Values=x86_64 \
+AMI=$(MSYS_NO_PATHCONV=1 $A ec2 describe-images --owners 136693071363 --filters 'Name=name,Values=debian-12-amd64-*' Name=architecture,Values=x86_64 \
   --query 'sort_by(Images,&CreationDate)[-1].ImageId' --output text)
 sleep 10   # the new instance profile takes a moment to be usable
-ID=$($A ec2 run-instances --image-id $AMI --instance-type $TYPE --key-name $NAME-key --security-group-ids $SG \
+ID=$(MSYS_NO_PATHCONV=1 $A ec2 run-instances --image-id $AMI --instance-type $TYPE --key-name $NAME-key --security-group-ids $SG \
   --iam-instance-profile Name=$ROLE --user-data file://"$(dirname "$0")/../gcp/startup.sh" \
   --metadata-options HttpTokens=required,HttpPutResponseHopLimit=2,HttpEndpoint=enabled \
   --block-device-mappings 'DeviceName=/dev/xvda,Ebs={VolumeSize=40,VolumeType=gp3,DeleteOnTermination=true}' \
