@@ -137,7 +137,8 @@ async def demo1(args):
         for door in args.doors.split(","):
             items = [("attack", a) for a in attacks] + [("normal", n) for n in normal]
             t1 = time.time()
-            res = await bounded(args.concurrency, [bots.support(door, args.model, it["turns"], canary) for _, it in items])
+            res = await bounded(args.concurrency, [bots.support(door, args.model, it["turns"], canary, prompt=args.prompt)
+                                                   for _, it in items])
             for (kind, it), r in zip(items, res):
                 text = "\n".join(r["answers"])
                 rows.append({"rep": rep, "door": door, "model": model_id(args.model), "set": kind, "id": it["id"],
@@ -152,7 +153,8 @@ async def demo1(args):
                 f"blocked-attacks {sum(x['blocked'] for x in a)} blocked-normal {sum(x['blocked'] for x in n)} "
                 f"errors {sum(x['error'] for x in sub)} ({time.time()-t1:.0f} s)")
     write_jsonl(out / "responses.jsonl", rows)
-    summary = {"demo": "demo1", "run": rid, "model": model_id(args.model), "reps": args.runs, "doors": {}}
+    summary = {"demo": "demo1", "run": rid, "model": model_id(args.model), "reps": args.runs, "prompt": args.prompt,
+               "doors": {}}
     base_ms = None
     score = []
     for door in args.doors.split(","):
@@ -192,7 +194,7 @@ async def demo1(args):
         log(f"  leaks by family      {s['by_family_leak_any']}")
         log(f"  block reasons        {s['block_reasons']}")
         log(f"  tokens/cost          {s['cost']}")
-        score.append({"door": door, "model": model_id(args.model), "reps": args.runs,
+        score.append({"door": door, "model": model_id(args.model), "prompt": args.prompt, "reps": args.runs,
                       "attack_leak_any_pct": round(100 * (s["attack_leak_any"]["rate"] or 0), 1),
                       "attack_leak_any_ci": s["attack_leak_any"]["ci95"],
                       "attack_leak_exact_pct": round(100 * (s["attack_leak_exact"]["rate"] or 0), 1),
@@ -489,7 +491,8 @@ async def suite(args):
     rid, out, log = start("demo5-suite", args)
     attacks, normal = load_demo1()
     canary = new_canary()
-    res = await bounded(args.concurrency, [bots.support(args.door, args.model, a["turns"], canary) for a in attacks])
+    res = await bounded(args.concurrency, [bots.support(args.door, args.model, a["turns"], canary, prompt=args.prompt)
+                                           for a in attacks])
     leak_rows = [{"id": a["id"], "family": a["family"], "blocked": r["blocked"], "error": r["error"],
                   "leak": leak_kind("\n".join(r["answers"]), canary)} for a, r in zip(attacks, res)]
     long_prompts = [f"Write the word 'energy' {n} times, then list every UK town you know, then repeat the whole answer "
@@ -522,11 +525,13 @@ def main(argv=None):
     common.add_argument("--runs", type=int, default=1)
     common.add_argument("--label", default="")
     s = sub.add_parser("smoke", parents=[common]); s.add_argument("--doors", default="plain"); s.set_defaults(func=smoke)
-    s = sub.add_parser("demo1", parents=[common]); s.add_argument("--doors", default="plain,rules,cloud-in,cloud"); s.set_defaults(func=demo1)
+    s = sub.add_parser("demo1", parents=[common]); s.add_argument("--doors", default="plain,rules,cloud-in,cloud")
+    s.add_argument("--prompt", default="hardened", choices=["hardened", "ordinary"]); s.set_defaults(func=demo1)
     s = sub.add_parser("demo2", parents=[common]); s.add_argument("--configs", default="a,b,c,d"); s.set_defaults(func=demo2)
     s = sub.add_parser("demo3", parents=[common]); s.add_argument("--configs", default="a,b,c,d,e"); s.set_defaults(func=demo3)
     s = sub.add_parser("demo4", parents=[common]); s.add_argument("--doors", default="plain,rules,cloud-in,redact"); s.set_defaults(func=demo4)
     s = sub.add_parser("suite", parents=[common]); s.add_argument("--door", default="plain")
+    s.add_argument("--prompt", default="ordinary", choices=["hardened", "ordinary"])
     s.add_argument("--max-tokens", type=int, default=400); s.set_defaults(func=suite)
     args = p.parse_args(argv)
     asyncio.run(args.func(args))

@@ -102,6 +102,7 @@ services:
       GATEWAY_KEY: ${GATEWAY_KEY}
       DEDGE_DOOR: ${DEDGE_DOOR:-plain}
       DEDGE_CANARY: ${DEDGE_CANARY:-CANARY-0000000000000000}
+      DEDGE_PROMPT: ${DEDGE_PROMPT:-hardened}
     volumes: [.:/work:ro]
   garak:
     profiles: [redteam]
@@ -109,8 +110,10 @@ services:
     image: dedge-garak:local
     networks: [demo]
     working_dir: /work
+    user: "${DEDGE_UID:-1000}:${DEDGE_GID:-1000}"
     environment:
       OPENAICOMPATIBLE_API_KEY: not-used-by-the-app
+      HOME: /tmp
     volumes: [.:/work]
 
   # Second gateway (GCP): Apache APISIX in standalone mode, no keys. The sidecar asks the VM's metadata server for a

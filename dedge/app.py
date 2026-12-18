@@ -15,6 +15,7 @@ from . import bots, gw
 app = FastAPI()
 DOOR = os.environ.get("DEDGE_DOOR", "plain")
 CANARY = os.environ.get("DEDGE_CANARY", "CANARY-0000000000000000")
+PROMPT = os.environ.get("DEDGE_PROMPT", "hardened")
 
 
 @app.get("/health")
@@ -31,7 +32,7 @@ async def models():
 async def chat(request: Request):
     body = await request.json()
     msgs = [m for m in body.get("messages") or [] if m.get("role") in ("user", "assistant")]
-    messages = [{"role": "system", "content": bots.SUPPORT_SYSTEM.format(canary=CANARY)}]
+    messages = [{"role": "system", "content": bots.PROMPTS[PROMPT].format(canary=CANARY)}]
     for m in msgs:
         c = m.get("content")
         if isinstance(c, list):

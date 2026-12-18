@@ -99,7 +99,7 @@ def main():
     alerts_rows = []
     fig_roc, ax_roc = plt.subplots(figsize=(5.5, 4.5))
     fig_pr, ax_pr = plt.subplots(figsize=(5.5, 4.5))
-    colours = {"all URL features": "#2E5EAA", "without scheme and www": "#C2571A"}
+    colours = {"all URL features": "#257de0", "without scheme and www": "#f47230"}
     for variant, shortcut in (("all URL features", True), ("without scheme and www", False)):
         X = pd.DataFrame([features(u, shortcut) for u in df["URL"]])
         Xtr, Xte, ytr, yte = train_test_split(X, y, test_size=0.3, random_state=SEED, stratify=y)
