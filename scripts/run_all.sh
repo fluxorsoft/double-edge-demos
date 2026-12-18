@@ -30,7 +30,7 @@ else
   step demo4 --doors plain,rules,cloud-in,redact --runs 1
   if [ "${ALL:-0}" = 1 ]; then
     step demo2 --configs a,b,c,d --runs 1
-    docker compose run --rm -T runner python -m dedge.demo6
+    docker compose run --rm -T runner sh -c "python data/build_demo6.py && python -m dedge.demo6"
   fi
 fi
 echo "### $(date -u +%FT%TZ) all done"

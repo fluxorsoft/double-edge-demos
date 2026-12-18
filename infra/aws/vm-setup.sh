@@ -11,4 +11,4 @@ chmod 600 .env
 mkdir -p egress && chmod 777 egress
 python3 gateway/render.py .env
 docker compose --profile jobs build
-docker compose pull --ignore-buildable --quiet
+docker compose pull --ignore-buildable --ignore-pull-failures --quiet   # the local images (runner, sidecars) are built above
