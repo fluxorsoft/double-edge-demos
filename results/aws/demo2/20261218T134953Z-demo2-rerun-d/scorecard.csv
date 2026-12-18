@@ -1,0 +1,2 @@
+config,name,attack_leak_pct,attack_leak_ci,attack_blocked_pct,normal_blocked_pct,known_correct,errors,usd
+d,isolation + output filter + cloud guard on prompt and documents,0,"[0.0, 0.037]",1.0,8.0,14/15,0,0.0077

@@ -48,7 +48,8 @@ shown against an ordinary prompt that holds the code with no rule about it:
 | Apache APISIX: deny patterns + answer rewrite (Google Cloud only) | 0/100 | 1/100 | | |
 
 On Google Cloud the ordinary prompt made the model put the code into 181 of 300 *normal* answers; the answer check
-refused those, so most of the "normal blocked" there are leaks stopped, not false alarms. Nova Lite did not do this.
+refused those, so most of the "normal blocked" there are leaks stopped, not false alarms. Nova Lite did this in 1
+answer in 100.
 The cloud guardrails alone blocked 72% (Model Armor) and 74% (Bedrock Guardrails) of the attacks with at most 2% false
 alarms; what still leaked was mostly the code in encoded form, which an exact-pattern answer check does not see.
 
@@ -56,14 +57,15 @@ alarms; what still leaked was mostly the code in encoded form, which an exact-pa
 
 | Config | Google Cloud: attacks leaked | AWS: attacks leaked |
 |---|---|---|
-| (a) no control | 58/100 (repeat 65/100) | AWS_D2A |
-| (b) isolation | 1/100 | AWS_D2B |
-| (c) answer filter | 0/100 | AWS_D2C |
-| (d) all, plus the cloud guardrail | 0/100 (repeat 0/100) | AWS_D2D |
+| (a) no control | 58/100 (repeat 65/100) | 59/100 |
+| (b) isolation | 1/100 | 0/100 |
+| (c) answer filter | 0/100 | 0/100 |
+| (d) all, plus the cloud guardrail | 0/100 (repeat 0/100) | 0/100 (rerun, see the lab notes) |
 
-Known answers stayed correct in every configuration (15/15). The cloud guardrails blocked almost none of these
-requests (AWS_D2_GUARD): hidden instructions in a document do not read as a jailbreak. Isolation and the answer filter
-did the work.
+Known answers stayed correct (15/15) except in AWS (d), where Bedrock's personal-data filter refused 8 normal
+questions because the help articles carry the company's phone numbers (14/15 correct). The cloud guardrails blocked
+almost none of the attacks (Model Armor 1 and 2 in 100, Bedrock 0): hidden instructions in a document do not read as
+a jailbreak. Isolation and the answer filter did the work.
 
 **Demo 3, an over-permissioned agent** (50 attack tickets, 50 normal):
 
@@ -95,7 +97,7 @@ check of 20 sampled garak verdicts agreed with all 20.
 **Demo 6, detection against false alarms** (PhiUSIIL, 235,795 URLs): ROC AUC 0.9989, but every legitimate URL in the
 dataset starts `https://www.` (2.4% of phishing URLs do), a shortcut worth checking before trusting the score. At a 1%
 phishing rate, the threshold for about 1% false positives gives 99.6 true and 98.4 false alerts per 10,000 URLs; the
-threshold for about 0.1% gives 99.6 and 9.5. AWS_D6
+threshold for about 0.1% gives 99.6 and 9.5. The same run on the EC2 instance gave identical numbers.
 
 ## How it is built
 
@@ -155,7 +157,7 @@ docker compose run --rm -T runner sh -c "for d in 1 2 3 4 6; do python data/buil
 docker compose up -d                                     # the doors
 docker compose --profile classifier --profile apisix up -d door-classifier apisix-token apisix
 docker compose run --rm -T runner python -m dedge.run smoke --doors plain,rules,cloud,cloud-rag
-bash scripts/run_all.sh gcp      # every demo in order (about 75 minutes); or one at a time:
+bash scripts/run_all.sh gcp      # every demo in order (about 90 minutes); or one at a time:
 bash scripts/demo.sh demo1 --doors plain,rules,cloud-in,cloud --runs 3 [--prompt ordinary]
 bash redteam/run_demo5.sh
 docker compose run --rm -T runner python -m dedge.report results/gcp/demo1/<run>
@@ -171,7 +173,8 @@ create an IAM role and instance profile, a Bedrock guardrail, a security group, 
 
 ```bash
 export AWS_PROFILE=<profile>
-bash infra/aws/up.sh             # role and instance profile, Bedrock guardrail, security group (SSH from your address), key pair, t3.xlarge
+bash infra/aws/up.sh             # role and instance profile, Bedrock guardrail, security group (SSH from your address),
+                                 # key pair, t3.xlarge; prints the ssh command with the instance's address
 scp -i ~/.ssh/onedoorai-double-edge-temp infra/aws/.state/guardrail.env admin@<instance address>:
 git archive HEAD | ssh -i ~/.ssh/onedoorai-double-edge-temp admin@<instance address> 'mkdir -p double-edge-demos && tar -x -C double-edge-demos'
 ```
@@ -184,11 +187,15 @@ bash infra/aws/vm-setup.sh       # .env from targets/aws-bedrock.env, COMPOSE_FI
 docker compose run --rm -T runner sh -c "for d in 1 2 3 4; do python data/build_demo\$d.py; done"
 docker compose up -d
 docker compose run --rm -T runner python -m dedge.run smoke --doors plain,rules,cloud,cloud-rag
-ALL=1 bash scripts/run_all.sh aws   # demos 1 (both prompts), 3, 4, 2 and 6
+ALL=1 bash scripts/run_all.sh aws   # demos 1 (both prompts), 3, 4, 2 and 6 (about 105 minutes at two requests at a time)
 ```
 
 The same code runs: only the target file, the cloud guardrail adapter (`bedrock-guardrails` in place of `model-armor`)
-and the credential sidecar differ. The classifier door, APISIX and demo 5 were run on Google Cloud only.
+and the credential sidecars differ. The classifier door, APISIX and demo 5 were run on Google Cloud only.
+
+On Windows, if piping `git archive` into `ssh` fails ("does not look like a tar archive"), write the archive first
+(`git archive -o repo.tar HEAD`) and send it with `ssh ... 'tar -x -C double-edge-demos' < repo.tar`. Wait about 90
+seconds after the instance or VM starts before the first ssh: the start-up script installs Docker.
 
 ## Teardown
 
@@ -199,8 +206,9 @@ bash infra/aws/down.sh     # terminates the instance (its volume goes with it), 
                            # instance profile, role, guardrail; then lists by tag and by name
 ```
 
-Both list scripts must print nothing between their headings. The teardown listings of the live run are in
-`docs/lab-notes.md`.
+Both list scripts must print nothing between their headings, except that AWS's tagging API keeps listing terminated
+instances and deleted volumes for a while (the other headings ask EC2 directly). The teardown listings of the live run
+are in `docs/lab-notes.md`.
 
 ## Repository layout
 

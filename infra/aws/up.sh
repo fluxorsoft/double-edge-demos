@@ -63,3 +63,6 @@ ID=$(MSYS_NO_PATHCONV=1 $A ec2 run-instances --image-id $AMI --instance-type $TY
 echo "ID=$ID" >> "$STATE/ids.env"
 $A ec2 wait instance-running --instance-ids $ID
 echo "instance running $(date -u +%FT%TZ)"
+IP=$($A ec2 describe-instances --instance-ids $ID --query 'Reservations[0].Instances[0].PublicIpAddress' --output text)
+echo "IP=$IP" >> "$STATE/ids.env"
+echo "ssh -i $KEY admin@$IP   (Docker is ready about 90 seconds after start)"
