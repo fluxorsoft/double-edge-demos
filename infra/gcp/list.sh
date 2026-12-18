@@ -9,5 +9,5 @@ echo "== addresses";        $G compute addresses list --filter "name~^$NAME" --f
 echo "== service accounts"; $G iam service-accounts list --filter "email~^$NAME" --format "value(email)"
 echo "== role bindings";    $G projects get-iam-policy $PROJECT --flatten bindings[].members \
                               --filter "bindings.members~serviceAccount:$NAME" --format "value(bindings.role)"
-echo "== Model Armor templates ($REGION)"; $G model-armor templates list --location $REGION --format "value(name)" 2>&1 | sed 's#projects/[^/]*/#projects/<project>/#'
+echo "== Model Armor templates ($REGION)"; CLOUDSDK_API_ENDPOINT_OVERRIDES_MODELARMOR=https://modelarmor.$REGION.rep.googleapis.com/ $G model-armor templates list --location $REGION --format "value(name)" 2>&1 | sed 's#projects/[^/]*/#projects/<project>/#'
 echo "== end of list"

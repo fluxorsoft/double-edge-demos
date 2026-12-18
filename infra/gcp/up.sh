@@ -23,13 +23,15 @@ for role in roles/aiplatform.user roles/modelarmor.user; do
   echo "granted $role"
 done
 
-# Model Armor: prompt injection and jailbreak (medium confidence and above), basic sensitive data protection, malicious
-# URLs. Made with your own sign-in, so the VM's account needs only the user role.
+# Model Armor: prompt injection and jailbreak (medium confidence and above) and basic sensitive data protection. The
+# malicious URL filter is refused in europe-west2 ("Region 'europe-west2' does not support the requested capabilities:
+# 'Malicious URI filter'", 18 December 2026). Regional templates need the regional endpoint. Made with your own sign-in,
+# so the VM's account needs only the user role.
+CLOUDSDK_API_ENDPOINT_OVERRIDES_MODELARMOR=https://modelarmor.$REGION.rep.googleapis.com/ \
 $G model-armor templates create $ARMOR_TEMPLATE --location $REGION \
   --pi-and-jailbreak-filter-settings-enforcement enabled \
   --pi-and-jailbreak-filter-settings-confidence-level medium-and-above \
   --basic-config-filter-enforcement enabled \
-  --malicious-uri-filter-settings-enforcement enabled \
   --labels purpose=whitepaper-demo
 
 [ -f "$KEY" ] || ssh-keygen -t ed25519 -N "" -C dedge -f "$KEY" >/dev/null

@@ -9,7 +9,7 @@ echo "vm deleted $(date -u +%FT%TZ)"
 $G compute firewall-rules delete $NAME-iap-ssh $NAME-deny-smtp
 $G compute networks subnets delete $SUBNET --region $REGION
 $G compute networks delete $NET
-$G model-armor templates delete $ARMOR_TEMPLATE --location $REGION
+CLOUDSDK_API_ENDPOINT_OVERRIDES_MODELARMOR=https://modelarmor.$REGION.rep.googleapis.com/ $G model-armor templates delete $ARMOR_TEMPLATE --location $REGION
 for role in roles/aiplatform.user roles/modelarmor.user; do
   $G projects remove-iam-policy-binding $PROJECT --member serviceAccount:$SA --role $role --condition None >/dev/null && echo "removed $role"
 done
