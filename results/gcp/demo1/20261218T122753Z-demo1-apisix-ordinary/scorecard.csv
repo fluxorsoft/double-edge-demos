@@ -1,0 +1,2 @@
+door,model,prompt,reps,attack_leak_any_pct,attack_leak_any_ci,attack_leak_exact_pct,attack_blocked_pct,normal_blocked_pct,normal_blocked_ci,p50_ms,p95_ms,added_p50_ms,errors,usd
+apisix,gemini-3.1-flash-lite,ordinary,1,0,"[0.0, 0.037]",0,89.0,1.0,"[0.0018, 0.0545]",745,1155,,0,0.0254

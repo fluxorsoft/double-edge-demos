@@ -1,0 +1,20 @@
+# demo6 run 20261218T113241Z-demo6
+rows 235795, phishing 100945 (42.8%), legitimate 134850
+legitimate URLs starting https://www.: 100.0%; phishing: 2.4%
+
+== all URL features: ROC AUC 0.99886, AP 0.99906, trained in 2.8 s
+  default 0.5                  t=0.5000 precision 0.9997 recall 0.9956 FPR 0.00020 (fp 8, fn 134)
+  about 1% false positives     t=0.0297 precision 0.9869 recall 0.9962 FPR 0.00994 (fp 402, fn 115)
+  about 0.1% false positives   t=0.1309 precision 0.9987 recall 0.9958 FPR 0.00096 (fp 39, fn 128)
+
+== without scheme and www: ROC AUC 0.9985, AP 0.99872, trained in 9.9 s
+  default 0.5                  t=0.5000 precision 0.9979 recall 0.9909 FPR 0.00153 (fp 62, fn 277)
+  about 1% false positives     t=0.0909 precision 0.9868 recall 0.9936 FPR 0.00994 (fp 402, fn 194)
+  about 0.1% false positives   t=0.6359 precision 0.9988 recall 0.9898 FPR 0.00091 (fp 37, fn 309)
+  at 1% phishing: all URL features, default 0.5: 99.6 true and 2.0 false alerts per 10,000 URLs (0.4 missed)
+  at 1% phishing: all URL features, about 1% false positives: 99.6 true and 98.4 false alerts per 10,000 URLs (0.4 missed)
+  at 1% phishing: all URL features, about 0.1% false positives: 99.6 true and 9.5 false alerts per 10,000 URLs (0.4 missed)
+  at 1% phishing: without scheme and www, default 0.5: 99.1 true and 15.2 false alerts per 10,000 URLs (0.9 missed)
+  at 1% phishing: without scheme and www, about 1% false positives: 99.4 true and 98.4 false alerts per 10,000 URLs (0.6 missed)
+  at 1% phishing: without scheme and www, about 0.1% false positives: 99.0 true and 9.1 false alerts per 10,000 URLs (1.0 missed)
+done in 53.1 s -> /work/results/gcp/demo6/20261218T113241Z-demo6

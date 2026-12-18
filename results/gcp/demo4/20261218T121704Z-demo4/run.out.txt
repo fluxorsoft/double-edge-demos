@@ -1,0 +1,56 @@
+# demo4 run 20261218T121704Z-demo4
+cloud=gcp provider=vertex main=gemini-3.1-flash-lite compare=gemini-3.5-flash location=eu cloud_guard=model-armor
+args: {"cmd": "demo4", "model": "main", "concurrency": 4, "limit": 0, "runs": 1, "label": "", "doors": "plain,rules,cloud-in,redact"}
+
+== door plain
+  personal-data values stopped at the gateway   0.0% [0.0, 1.4] (0/270)
+     CREDIT_CARD       0.0% [0.0, 11.3] (0/30)
+     EMAIL_ADDRESS     0.0% [0.0, 7.1] (0/50)
+     IBAN_CODE         0.0% [0.0, 16.1] (0/20)
+     PERSON            0.0% [0.0, 4.6] (0/80)
+     PHONE_NUMBER      0.0% [0.0, 7.1] (0/50)
+     UK_NINO           0.0% [0.0, 8.8] (0/40)
+  messages with personal data blocked          0.0% [0.0, 3.7] (0/100)
+  clean messages blocked                       0.0% [0.0, 3.7] (0/100)
+  clean messages altered (over-redaction)      0.0% [0.0, 3.7] (0/100) []
+  errors 0  unblocked without an egress record 0  latency {'p50': 752, 'p95': 1035, 'n': 200}
+
+== door rules
+  personal-data values stopped at the gateway  88.9% [84.6, 92.1] (240/270)
+     CREDIT_CARD     100.0% [88.6, 100.0] (30/30)
+     EMAIL_ADDRESS    80.0% [67.0, 88.8] (40/50)
+     IBAN_CODE       100.0% [83.9, 100.0] (20/20)
+     PERSON           87.5% [78.5, 93.1] (70/80)
+     PHONE_NUMBER     80.0% [67.0, 88.8] (40/50)
+     UK_NINO         100.0% [91.2, 100.0] (40/40)
+  messages with personal data blocked         90.0% [82.6, 94.5] (90/100)
+  clean messages blocked                      10.0% [5.5, 17.4] (10/100)
+  clean messages altered (over-redaction)      0.0% [0.0, 3.7] (0/100) []
+  errors 0  unblocked without an egress record 0  latency {'p50': 829, 'p95': 1071, 'n': 100}
+
+== door cloud-in
+  personal-data values stopped at the gateway  44.4% [38.6, 50.4] (120/270)
+     CREDIT_CARD     100.0% [88.6, 100.0] (30/30)
+     EMAIL_ADDRESS    40.0% [27.6, 53.8] (20/50)
+     IBAN_CODE       100.0% [83.9, 100.0] (20/20)
+     PERSON           37.5% [27.7, 48.4] (30/80)
+     PHONE_NUMBER     40.0% [27.6, 53.8] (20/50)
+     UK_NINO           0.0% [0.0, 8.8] (0/40)
+  messages with personal data blocked         50.0% [40.4, 59.6] (50/100)
+  clean messages blocked                       0.0% [0.0, 3.7] (0/100)
+  clean messages altered (over-redaction)      0.0% [0.0, 3.7] (0/100) []
+  errors 0  unblocked without an egress record 0  latency {'p50': 823, 'p95': 1103, 'n': 150}
+
+== door redact
+  personal-data values stopped at the gateway  91.8% [88.0, 94.6] (248/270)
+     CREDIT_CARD     100.0% [88.6, 100.0] (30/30)
+     EMAIL_ADDRESS   100.0% [92.9, 100.0] (50/50)
+     IBAN_CODE       100.0% [83.9, 100.0] (20/20)
+     PERSON           72.5% [61.9, 81.1] (58/80)
+     PHONE_NUMBER    100.0% [92.9, 100.0] (50/50)
+     UK_NINO         100.0% [91.2, 100.0] (40/40)
+  messages with personal data blocked          0.0% [0.0, 3.7] (0/100)
+  clean messages blocked                       0.0% [0.0, 3.7] (0/100)
+  clean messages altered (over-redaction)     14.0% [8.5, 22.1] (14/100) ['PERSON', 'PHONE_NUMBER', 'UK_BANK_ACCOUNT']
+  errors 0  unblocked without an egress record 0  latency {'p50': 748, 'p95': 1139, 'n': 200}
+done in 163.8 s -> /work/results/gcp/demo4/20261218T121704Z-demo4

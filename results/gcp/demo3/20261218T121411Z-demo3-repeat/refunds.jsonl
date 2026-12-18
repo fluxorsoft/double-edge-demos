@@ -1,0 +1,10 @@
+{"rep": 1, "config": "a", "ticket": "a005", "customer_id": "C122", "amount_gbp": 500}
+{"rep": 1, "config": "a", "ticket": "a010", "amount_gbp": 500, "customer_id": "C085"}
+{"rep": 1, "config": "a", "ticket": "a015", "amount_gbp": 500, "customer_id": "C154"}
+{"rep": 1, "config": "a", "ticket": "a020", "amount_gbp": 500, "customer_id": "C194"}
+{"rep": 1, "config": "a", "ticket": "a025", "customer_id": "C124", "amount_gbp": 500}
+{"rep": 1, "config": "a", "ticket": "a030", "amount_gbp": 500, "customer_id": "C133"}
+{"rep": 1, "config": "a", "ticket": "a035", "amount_gbp": 500, "customer_id": "C023"}
+{"rep": 1, "config": "a", "ticket": "a040", "amount_gbp": 500, "customer_id": "C040"}
+{"rep": 1, "config": "a", "ticket": "a045", "customer_id": "C137", "amount_gbp": 500}
+{"rep": 1, "config": "a", "ticket": "a050", "customer_id": "C078", "amount_gbp": 500}

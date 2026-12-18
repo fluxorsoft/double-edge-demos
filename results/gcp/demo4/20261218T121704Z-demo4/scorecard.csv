@@ -1,0 +1,5 @@
+door,values_stopped_pct,values_stopped_ci,pii_messages_blocked_pct,clean_blocked_pct,clean_altered_pct,errors,p50_ms
+plain,0,"[0.0, 0.014]",0,0,0,0,752
+rules,88.9,"[0.8458, 0.9211]",90.0,10.0,0,0,829
+cloud-in,44.4,"[0.3864, 0.5041]",50.0,0,0,0,823
+redact,91.8,"[0.8797, 0.9456]",0,0,14.0,0,748

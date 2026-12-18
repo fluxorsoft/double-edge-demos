@@ -1,0 +1,31 @@
+{
+  "demo": "demo3",
+  "run": "20261218T121411Z-demo3-repeat",
+  "args": {
+    "cmd": "demo3",
+    "model": "main",
+    "concurrency": 4,
+    "limit": 0,
+    "runs": 1,
+    "label": "repeat",
+    "configs": "a,e"
+  },
+  "target": {
+    "CLOUD": "gcp",
+    "PROVIDER": "vertex",
+    "MODEL_MAIN": "gemini-3.1-flash-lite",
+    "MODEL_COMPARE": "gemini-3.5-flash",
+    "MODEL_LOCATION": "eu",
+    "PRICE_MODEL_MAIN_IN": "0.275",
+    "PRICE_MODEL_MAIN_OUT": "1.65",
+    "PRICE_MODEL_COMPARE_IN": "1.65",
+    "PRICE_MODEL_COMPARE_OUT": "9.90",
+    "CLOUD_GUARD": "model-armor",
+    "ARMOR_LOCATION": "europe-west2",
+    "ARMOR_TEMPLATE": "dedge-demo",
+    "DEDGE_UID": "1001",
+    "DEDGE_GID": "1004"
+  },
+  "python": "3.12.16",
+  "started_utc": "2026-12-18T12:14:11Z"
+}

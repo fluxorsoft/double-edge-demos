@@ -11,3 +11,4 @@ results/**/garak/*.hitlog.jsonl
 *.tmp
 scripts/.private-patterns
 infra/aws/.state/
+results/**/garak/garak.log
