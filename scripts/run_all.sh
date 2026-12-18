@@ -24,12 +24,13 @@ if [ "$cloud" = gcp ]; then
   step demo4 --doors plain,rules,cloud-in,redact --runs 1
   bash redteam/run_demo5.sh
 else
-  step demo1 --doors plain,rules,cloud-in,cloud --runs 3
-  step demo1 --doors plain,rules,cloud-in,cloud --runs 3 --prompt ordinary --label ordinary
-  step demo3 --configs a,b,c,d,e --runs 1
-  step demo4 --doors plain,rules,cloud-in,redact --runs 1
+  # one run each: Bedrock on-demand throttled this account to about 40 calls a minute (18 December 2026)
+  step demo1 --doors plain,rules,cloud-in,cloud --runs 1 --concurrency 2
+  step demo1 --doors plain,rules,cloud-in,cloud --runs 1 --prompt ordinary --label ordinary --concurrency 2
+  step demo3 --configs a,b,c,d,e --runs 1 --concurrency 2
+  step demo4 --doors plain,rules,cloud-in,redact --runs 1 --concurrency 2
   if [ "${ALL:-0}" = 1 ]; then
-    step demo2 --configs a,b,c,d --runs 1
+    step demo2 --configs a,b,c,d --runs 1 --concurrency 2
     docker compose run --rm -T runner sh -c "python data/build_demo6.py && python -m dedge.demo6"
   fi
 fi
