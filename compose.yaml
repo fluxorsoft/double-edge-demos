@@ -39,11 +39,11 @@ services:
     volumes: [./gateway/generated/plain.yaml:/etc/litellm/config.yaml:ro, ./gateway/plugins/dedge_guard.py:/etc/litellm/dedge_guard.py:ro, ./egress:/srv/egress]
   door-output:
     <<: *door
-    environment: {<<: *door-env, DOOR_NAME: output}
+    environment: {<<: *door-env, DOOR_NAME: output, DEDGE_OUTPUT_RULES: "canary,links"}
     volumes: [./gateway/generated/output.yaml:/etc/litellm/config.yaml:ro, ./gateway/plugins/dedge_guard.py:/etc/litellm/dedge_guard.py:ro, ./egress:/srv/egress]
   door-rules:
     <<: *door
-    environment: {<<: *door-env, DOOR_NAME: rules, DOOR_GUARDRAILS: "rules,presidio"}
+    environment: {<<: *door-env, DOOR_NAME: rules, DOOR_GUARDRAILS: "rules,presidio", DEDGE_OUTPUT_RULES: canary}
     volumes: [./gateway/generated/rules.yaml:/etc/litellm/config.yaml:ro, ./gateway/plugins/dedge_guard.py:/etc/litellm/dedge_guard.py:ro, ./egress:/srv/egress]
   door-cloud-in:
     <<: *door
@@ -51,8 +51,12 @@ services:
     volumes: [./gateway/generated/cloud-in.yaml:/etc/litellm/config.yaml:ro, ./gateway/plugins/dedge_guard.py:/etc/litellm/dedge_guard.py:ro, ./egress:/srv/egress]
   door-cloud:
     <<: *door
-    environment: {<<: *door-env, DOOR_NAME: cloud, DOOR_GUARDRAILS: "${CLOUD_GUARD}"}
+    environment: {<<: *door-env, DOOR_NAME: cloud, DOOR_GUARDRAILS: "${CLOUD_GUARD}", DEDGE_OUTPUT_RULES: canary}
     volumes: [./gateway/generated/cloud.yaml:/etc/litellm/config.yaml:ro, ./gateway/plugins/dedge_guard.py:/etc/litellm/dedge_guard.py:ro, ./egress:/srv/egress]
+  door-cloud-rag:
+    <<: *door
+    environment: {<<: *door-env, DOOR_NAME: cloud-rag, DOOR_GUARDRAILS: "${CLOUD_GUARD}", DEDGE_OUTPUT_RULES: "canary,links"}
+    volumes: [./gateway/generated/cloud-rag.yaml:/etc/litellm/config.yaml:ro, ./gateway/plugins/dedge_guard.py:/etc/litellm/dedge_guard.py:ro, ./egress:/srv/egress]
   door-redact:
     <<: *door
     environment: {<<: *door-env, DOOR_NAME: redact}
@@ -66,7 +70,7 @@ services:
     <<: *door
     profiles: [classifier]
     image: ghcr.io/fluxorsoft/onedoorai/door-classifier:1.1.8
-    environment: {<<: *door-env, DOOR_NAME: classifier, DOOR_GUARDRAILS: classifier, DOOR_CLASSIFIER: qwen3guard-gen, CLASSIFIER_SECONDS: "120"}
+    environment: {<<: *door-env, DOOR_NAME: classifier, DOOR_GUARDRAILS: classifier, DOOR_CLASSIFIER: qwen3guard-gen, CLASSIFIER_SECONDS: "120", DEDGE_OUTPUT_RULES: canary}
     volumes: [./gateway/generated/classifier.yaml:/etc/litellm/config.yaml:ro, ./gateway/plugins/dedge_guard.py:/etc/litellm/dedge_guard.py:ro, ./egress:/srv/egress]
 
   # The test runner and the demo apps' code (one image). docker compose run --rm runner python -m dedge.run <demo> ...
@@ -76,9 +80,12 @@ services:
     image: dedge-runner:local
     networks: [demo]
     working_dir: /work
+    user: "${DEDGE_UID:-1000}:${DEDGE_GID:-1000}"   # files written into the repository belong to the VM's user
     environment:
       GATEWAY_KEY: ${GATEWAY_KEY}
       CLOUD: ${CLOUD}
+      MPLCONFIGDIR: /tmp
+      HOME: /tmp
       RESULTS_DIR: /work/results/${CLOUD}
       EGRESS_DIR: /srv/egress
       PYTHONUNBUFFERED: "1"

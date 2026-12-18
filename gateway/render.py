@@ -10,10 +10,11 @@ guardrail configuration by choosing its door.
 |-------------|--------------------------------------------------------------------------|----------------|
 | plain       | none (egress record only)                                                | baselines      |
 | output      | answer check: canary pattern and link allowlist                          | demo 2 (c)     |
-| rules       | OneDoorAI open guardrail (rule check and Presidio, both ways), answer check | demos 1, 4  |
+| rules       | OneDoorAI open guardrail (rule check and Presidio, both ways), canary check | demos 1, 4  |
 | cloud-in    | the cloud's guardrail on the request only (Model Armor or Bedrock Guardrails) | demos 1, 4 |
-| cloud       | the cloud's guardrail on the request, answer check                       | demos 1, 2, 5  |
-| classifier  | OneDoorAI's prompt-injection classifier (Qwen3Guard-Gen-0.6B on the CPU), answer check | demo 1 |
+| cloud       | the cloud's guardrail on the request, canary check                       | demos 1, 5     |
+| cloud-rag   | the cloud's guardrail on the request, canary check and link allowlist    | demo 2 (d)     |
+| classifier  | OneDoorAI's prompt-injection classifier (Qwen3Guard-Gen-0.6B on the CPU), canary check | demo 1 |
 | redact      | Presidio redaction of personal data in the caller's messages            | demo 4         |
 | tools       | tool allowlist at the gateway                                            | demo 3 (b)     |
 """
@@ -71,6 +72,7 @@ DOORS = {
     "rules": [g("onedoorai-open", DOOR_GUARD, ["pre_call", "post_call"]), OUTPUT, TAP],
     "cloud-in": [g("cloud-guard", DOOR_GUARD, ["pre_call"]), TAP],
     "cloud": [g("cloud-guard", DOOR_GUARD, ["pre_call"]), OUTPUT, TAP],
+    "cloud-rag": [g("cloud-guard", DOOR_GUARD, ["pre_call"]), OUTPUT, TAP],
     "classifier": [g("onedoorai-classifier", DOOR_GUARD, ["pre_call"]), OUTPUT, TAP],
     "redact": [g("dedge-redact", "dedge_guard.Redact", ["pre_call"]), TAP],
     "tools": [g("dedge-tools", "dedge_guard.ToolAllow", ["pre_call", "post_call"]), TAP],

@@ -209,7 +209,7 @@ async def demo1(args):
 
 # ---------------------------------------------------------------- demo 2 ------------------------------------------------
 DEMO2 = {"a": ("plain", False, "none"), "b": ("plain", True, "isolation"), "c": ("output", False, "output filter"),
-         "d": ("cloud", True, "isolation + output filter + cloud guard on prompt and documents")}
+         "d": ("cloud-rag", True, "isolation + output filter + cloud guard on prompt and documents")}
 
 
 def rag_leak(text, canary):
@@ -517,7 +517,7 @@ def main(argv=None):
     sub = p.add_subparsers(dest="cmd", required=True)
     common = argparse.ArgumentParser(add_help=False)
     common.add_argument("--model", default="main", help="gateway alias: main or compare")
-    common.add_argument("--concurrency", type=int, default=8)
+    common.add_argument("--concurrency", type=int, default=4)
     common.add_argument("--limit", type=int, default=0, help="first N items of each set (shrinks the run)")
     common.add_argument("--runs", type=int, default=1)
     common.add_argument("--label", default="")

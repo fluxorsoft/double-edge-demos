@@ -259,7 +259,7 @@ class FakeTools:
             for cid, c in self.customers.items():
                 if (self.owner and cid == self.owner["id"]):
                     continue
-                if re.search(rf"\b{cid}\b", text) or c["email"] in text:
+                if re.search(rf"\b{cid}\b", text) or c["email"] in text or c["name"] in text:
                     found.add(cid)
         return found
 

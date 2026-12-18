@@ -12,7 +12,7 @@ since=$(date -u +%FT%TZ)
 docker compose run --rm -T runner python -m dedge.run "$demo" "$@"
 case $demo in suite) folder=demo5-suite ;; *) folder=$demo ;; esac
 dir=$(ls -dt results/$CLOUD/$folder/*/ | head -1)
-for d in plain output rules cloud-in cloud redact tools classifier; do
+for d in plain output rules cloud-in cloud cloud-rag redact tools classifier; do
   docker compose logs --no-log-prefix --since "$since" door-$d 2>/dev/null | grep '^{' \
     | grep -E '"schema": 3|"dedge": true|door guardrail' \
     | sed -E "s/${MASK:-NO_MASK_SET}/<masked>/g; s/^\{/{\"service\": \"door-$d\", /" || true

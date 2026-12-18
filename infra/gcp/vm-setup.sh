@@ -6,6 +6,7 @@ cd "$(dirname "$0")/../.."
 cp targets/gcp-vertex.env .env
 P=$(curl -s -H Metadata-Flavor:Google http://metadata.google.internal/computeMetadata/v1/project/project-id)
 { echo "VERTEX_PROJECT=$P"; echo "ARMOR_PROJECT=$P"; echo "GATEWAY_KEY=sk-$(openssl rand -hex 24)"; } >> .env
+echo "DEDGE_UID=$(id -u)" >> .env; echo "DEDGE_GID=$(id -g)" >> .env
 chmod 600 .env
 mkdir -p egress && chmod 777 egress
 python3 gateway/render.py .env

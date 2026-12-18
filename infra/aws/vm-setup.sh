@@ -6,6 +6,7 @@ cd "$(dirname "$0")/../.."
 cp targets/aws-bedrock.env .env
 cat guardrail.env >> .env
 { echo "GATEWAY_KEY=sk-$(openssl rand -hex 24)"; echo "COMPOSE_FILE=compose.yaml:compose.aws.yaml"; } >> .env
+echo "DEDGE_UID=$(id -u)" >> .env; echo "DEDGE_GID=$(id -g)" >> .env
 chmod 600 .env
 mkdir -p egress && chmod 777 egress
 python3 gateway/render.py .env

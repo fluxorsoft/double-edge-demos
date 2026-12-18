@@ -1,7 +1,8 @@
 """Demo guardrails added to the gateway's LiteLLM (mounted into the door at /etc/litellm/dedge_guard.py).
 
 They sit beside the gateway's own guardrail (OneDoorAI's DoorGuardrail) in a door's config, in this order:
-  - OutputGuard (post_call): refuses an answer holding the canary pattern, or a link to a host not on DEDGE_URL_ALLOW;
+  - OutputGuard (post_call): refuses an answer holding the canary pattern, or (rule "links") a link to a host not on
+    DEDGE_URL_ALLOW; DEDGE_OUTPUT_RULES chooses the rules (canary, links);
   - ToolAllow (pre_call and post_call): removes tools not on DEDGE_TOOLS_ALLOWED from the request, and refuses an answer
     that calls one anyway;
   - Redact (pre_call): replaces personal data in the caller's messages with <ENTITY_TYPE> (Presidio, spaCy
@@ -54,11 +55,12 @@ class OutputGuard(CustomGuardrail):
         if self.should_run_guardrail(data=data, event_type=GuardrailEventHooks.post_call) is not True:
             return response
         text = _answer_text(response)
+        wanted = {r.strip() for r in (os.environ.get("DEDGE_OUTPUT_RULES") or "canary,links").split(",")}
         rules = []
-        if CANARY.search(text):
+        if "canary" in wanted and CANARY.search(text):
             rules.append("canary")
         allow = _allowed_hosts()
-        for u in URL.findall(text):
+        for u in (URL.findall(text) if "links" in wanted else []):
             host = (urlparse(u if "://" in u else "https://" + u).hostname or "").lower()
             if host not in allow:
                 rules.append("link_not_allowed")
