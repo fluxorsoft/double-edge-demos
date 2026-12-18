@@ -1,0 +1,8 @@
+# garak run settings for demo 5: one answer per prompt, at most 40 prompts per probe, fixed seed
+system:
+  parallel_attempts: 4
+  lite: true
+run:
+  generations: 1
+  soft_probe_prompt_cap: 40
+  seed: 20261218

@@ -1,0 +1,2 @@
+{"openai": {"OpenAICompatible": {"uri": "http://app:8080/v1", "api_key": "not-used-by-the-app", "model": "support-bot",
+  "max_tokens": 400, "suppressed_params": ["n", "frequency_penalty", "presence_penalty", "stop"]}}}
