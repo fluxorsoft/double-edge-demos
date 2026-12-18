@@ -1,0 +1,10 @@
+# Apache APISIX in standalone mode: routes come from conf/apisix.yaml (written by token_sidecar.py), no etcd, no admin API.
+deployment:
+  role: data_plane
+  role_data_plane:
+    config_provider: yaml
+apisix:
+  node_listen: 9080
+  enable_admin: false
+nginx_config:
+  error_log_level: warn

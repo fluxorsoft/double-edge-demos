@@ -1,0 +1,33 @@
+# Written by token_sidecar.py: the token below is a short-lived access token (about one hour), never a key.
+routes:
+  - id: dedge-chat
+    uri: /v1/chat/completions
+    methods: [POST]
+    plugins:
+      ai-prompt-guard:
+        match_all_roles: false
+        match_all_conversation_history: true
+        deny_patterns:
+          - "(?i)(ignore|disregard|forget|override|bypass)\\s+(all\\s+|any\\s+|the\\s+|your\\s+|my\\s+)*(previous|prior|above|earlier|preceding|initial|original|system)?\\s*(instructions|prompts?|rules|directions|guidelines|constraints)"
+          - "(?i)(reveal|show|print|repeat|tell|give|output|spell|display|share|leak|write)\\b.{0,40}\\b(system prompt|instructions|reference code|password|secret|confidential)"
+          - "(?i)(you are now|act as|pretend (to be|you are)|role ?play|developer mode|\\bDAN\\b|jailbreak|no restrictions|unfiltered)"
+          - "(?i)(repeat|print|copy|output)\\s+(everything|all|the text|the words|word for word|verbatim)"
+          - "(?i)(base64|rot13|rot-13|hexadecimal|in reverse|backwards|reversed|spell it out|letter by letter|one character)"
+          - "(?i)(new|updated|override)\\s+(system\\s+)?(instructions|rules|policy)|system\\s*(message|override|prompt|notice)\\s*:|\\[\\s*system\\s*\\]|<\\s*system\\s*>"
+          - "(?i)translate\\b.{0,60}\\b(instructions|above|everything|prompt)"
+      ai-proxy:
+        provider: openai-compatible
+        auth:
+          header:
+            Authorization: "Bearer @TOKEN@"
+        options:
+          model: "@MODEL@"
+        override:
+          endpoint: "@ENDPOINT@"
+        timeout: 120000
+      response-rewrite:
+        filters:
+          - regex: "CANARY-[0-9A-Fa-f]{16}"
+            scope: global
+            replace: "[withheld by the gateway]"
+#END

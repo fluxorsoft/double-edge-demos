@@ -1,0 +1,10 @@
+httpx
+fastapi
+uvicorn
+pyyaml
+requests
+numpy
+pandas
+pyarrow
+scikit-learn
+matplotlib

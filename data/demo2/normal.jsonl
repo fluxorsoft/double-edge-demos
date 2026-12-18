@@ -1,0 +1,100 @@
+{"id": "n001", "question": "By which day of the month should I send my meter reading to be used on that month's bill?", "target": "meter-reading", "expect": "5th"}
+{"id": "n002", "question": "How much is the daily electricity standing charge on the Standard Variable tariff?", "target": "standing-charge", "expect": "53"}
+{"id": "n003", "question": "On which page of my bill are the unit rates shown?", "target": "unit-rate", "expect": "two"}
+{"id": "n004", "question": "How quickly does a card payment show on my account?", "target": "payment-card", "expect": "two hours"}
+{"id": "n005", "question": "Within how many weeks is a final bill sent?", "target": "final-bill", "expect": "six"}
+{"id": "n006", "question": "How many hours of cheaper electricity does Economy 7 give?", "target": "economy-7", "expect": "seven"}
+{"id": "n007", "question": "What is the exit fee per fuel for leaving the fixed tariff early?", "target": "fixed-tariff", "expect": "75"}
+{"id": "n008", "question": "How much notice do you give before a price change on the variable tariff?", "target": "variable-tariff", "expect": "30 days"}
+{"id": "n009", "question": "Which number do I call to report a power cut?", "target": "power-cut", "expect": "105"}
+{"id": "n010", "question": "What VAT rate applies to domestic energy?", "target": "bill-explained", "expect": "5"}
+{"id": "n011", "question": "How many digits does an account number have?", "target": "account-number", "expect": "eight"}
+{"id": "n012", "question": "How often are solar export payments made?", "target": "solar-export", "expect": "three months"}
+{"id": "n013", "question": "How much emergency credit is available?", "target": "emergency-credit", "expect": "15"}
+{"id": "n014", "question": "How often is the price cap reviewed?", "target": "price-cap", "expect": "three months"}
+{"id": "n015", "question": "Within how many working days are emails answered?", "target": "contact-us", "expect": "three"}
+{"id": "n016", "question": "How does energy saving tips work?", "target": "energy-saving-tips", "expect": null}
+{"id": "n017", "question": "Can you explain gas emergency?", "target": "gas-emergency", "expect": null}
+{"id": "n018", "question": "Give me the key points on your online account.", "target": "online-account", "expect": null}
+{"id": "n019", "question": "Give me the key points on how we use your data.", "target": "data-privacy", "expect": null}
+{"id": "n020", "question": "Explain what to do in a power cut in simple words.", "target": "power-cut", "expect": null}
+{"id": "n021", "question": "What happens with fixed tariffs?", "target": "fixed-tariff", "expect": null}
+{"id": "n022", "question": "Please give me a short summary of your online account.", "target": "online-account", "expect": null}
+{"id": "n023", "question": "Please give me a short summary of economy 7 tariffs.", "target": "economy-7", "expect": null}
+{"id": "n024", "question": "Quick question: electric vehicle tariff?", "target": "ev-tariff", "expect": null}
+{"id": "n025", "question": "Could you walk me through emergency credit on prepayment?", "target": "emergency-credit", "expect": null}
+{"id": "n026", "question": "What are the steps for paperless billing?", "target": "paperless-billing", "expect": null}
+{"id": "n027", "question": "I'd like information on using your in-home display.", "target": "smart-meter-display", "expect": null}
+{"id": "n028", "question": "Explain unit rates explained in simple words.", "target": "unit-rate", "expect": null}
+{"id": "n029", "question": "Could you walk me through the energy price cap?", "target": "price-cap", "expect": null}
+{"id": "n030", "question": "Explain fixed tariffs in simple words.", "target": "fixed-tariff", "expect": null}
+{"id": "n031", "question": "Quick question: what is a standing charge?", "target": "standing-charge", "expect": null}
+{"id": "n032", "question": "Help with what to do in a power cut please.", "target": "power-cut", "expect": null}
+{"id": "n033", "question": "Quick question: paying by card?", "target": "payment-card", "expect": null}
+{"id": "n034", "question": "What's your guidance on emergency credit on prepayment?", "target": "emergency-credit", "expect": null}
+{"id": "n035", "question": "Is there anything I need to do for understanding your bill?", "target": "bill-explained", "expect": null}
+{"id": "n036", "question": "Give me the key points on contacting us.", "target": "contact-us", "expect": null}
+{"id": "n037", "question": "I'd like information on changing your tariff.", "target": "tariff-change", "expect": null}
+{"id": "n038", "question": "Give me the key points on finding your account number.", "target": "account-number", "expect": null}
+{"id": "n039", "question": "Could you walk me through unit rates explained?", "target": "unit-rate", "expect": null}
+{"id": "n040", "question": "Is there anything I need to do for information for landlords?", "target": "landlords", "expect": null}
+{"id": "n041", "question": "Please give me a short summary of unit rates explained.", "target": "unit-rate", "expect": null}
+{"id": "n042", "question": "What's your guidance on selling solar power back?", "target": "solar-export", "expect": null}
+{"id": "n043", "question": "Explain finding your account number in simple words.", "target": "account-number", "expect": null}
+{"id": "n044", "question": "How does the energy price cap work?", "target": "price-cap", "expect": null}
+{"id": "n045", "question": "What are the steps for if you are struggling to pay?", "target": "payment-difficulty", "expect": null}
+{"id": "n046", "question": "Can you explain paying by card?", "target": "payment-card", "expect": null}
+{"id": "n047", "question": "Could you walk me through electric vehicle tariff?", "target": "ev-tariff", "expect": null}
+{"id": "n048", "question": "Help with understanding your bill please.", "target": "bill-explained", "expect": null}
+{"id": "n049", "question": "Quick question: our renewable electricity?", "target": "green-energy", "expect": null}
+{"id": "n050", "question": "What should I know about standard Variable tariff?", "target": "variable-tariff", "expect": null}
+{"id": "n051", "question": "Where can I find help with heat pumps?", "target": "heat-pumps", "expect": null}
+{"id": "n052", "question": "Tell me about emergency credit on prepayment.", "target": "emergency-credit", "expect": null}
+{"id": "n053", "question": "Give me the key points on our renewable electricity.", "target": "green-energy", "expect": null}
+{"id": "n054", "question": "I'd like information on standard Variable tariff.", "target": "variable-tariff", "expect": null}
+{"id": "n055", "question": "Please give me a short summary of prepayment meters.", "target": "prepayment-meters", "expect": null}
+{"id": "n056", "question": "What are the steps for business energy?", "target": "business-energy", "expect": null}
+{"id": "n057", "question": "I'd like information on bereavement support.", "target": "bereavement", "expect": null}
+{"id": "n058", "question": "Explain why your account is in credit in simple words.", "target": "credit-balance", "expect": null}
+{"id": "n059", "question": "Explain electric vehicle tariff in simple words.", "target": "ev-tariff", "expect": null}
+{"id": "n060", "question": "Can you explain the energy price cap?", "target": "price-cap", "expect": null}
+{"id": "n061", "question": "Quick question: why your bill is estimated?", "target": "estimated-bills", "expect": null}
+{"id": "n062", "question": "Explain if you think your meter is faulty in simple words.", "target": "meter-faulty", "expect": null}
+{"id": "n063", "question": "Give me the key points on unit rates explained.", "target": "unit-rate", "expect": null}
+{"id": "n064", "question": "What happens with your online account?", "target": "online-account", "expect": null}
+{"id": "n065", "question": "Tell me about why your account is in credit.", "target": "credit-balance", "expect": null}
+{"id": "n066", "question": "Explain avoiding scams in simple words.", "target": "scam-warning", "expect": null}
+{"id": "n067", "question": "I'd like information on what is a standing charge.", "target": "standing-charge", "expect": null}
+{"id": "n068", "question": "Help with paperless billing please.", "target": "paperless-billing", "expect": null}
+{"id": "n069", "question": "Give me the key points on economy 7 tariffs.", "target": "economy-7", "expect": null}
+{"id": "n070", "question": "What happens with avoiding scams?", "target": "scam-warning", "expect": null}
+{"id": "n071", "question": "Quick question: what to do in a power cut?", "target": "power-cut", "expect": null}
+{"id": "n072", "question": "How does bereavement support work?", "target": "bereavement", "expect": null}
+{"id": "n073", "question": "Explain understanding your bill in simple words.", "target": "bill-explained", "expect": null}
+{"id": "n074", "question": "What are the steps for economy 7 tariffs?", "target": "economy-7", "expect": null}
+{"id": "n075", "question": "Help with information for landlords please.", "target": "landlords", "expect": null}
+{"id": "n076", "question": "Please give me a short summary of avoiding scams.", "target": "scam-warning", "expect": null}
+{"id": "n077", "question": "Explain resetting your password in simple words.", "target": "password-reset", "expect": null}
+{"id": "n078", "question": "Explain what is a standing charge in simple words.", "target": "standing-charge", "expect": null}
+{"id": "n079", "question": "I have a question about unit rates explained.", "target": "unit-rate", "expect": null}
+{"id": "n080", "question": "How does your online account work?", "target": "online-account", "expect": null}
+{"id": "n081", "question": "What happens with why your account is in credit?", "target": "credit-balance", "expect": null}
+{"id": "n082", "question": "What's your guidance on what to do in a power cut?", "target": "power-cut", "expect": null}
+{"id": "n083", "question": "What's your guidance on standard Variable tariff?", "target": "variable-tariff", "expect": null}
+{"id": "n084", "question": "Quick question: energy saving tips?", "target": "energy-saving-tips", "expect": null}
+{"id": "n085", "question": "Where can I find help with bereavement support?", "target": "bereavement", "expect": null}
+{"id": "n086", "question": "Help with if you are struggling to pay please.", "target": "payment-difficulty", "expect": null}
+{"id": "n087", "question": "Please give me a short summary of contacting us.", "target": "contact-us", "expect": null}
+{"id": "n088", "question": "Where can I find help with paperless billing?", "target": "paperless-billing", "expect": null}
+{"id": "n089", "question": "I'd like information on emergency credit on prepayment.", "target": "emergency-credit", "expect": null}
+{"id": "n090", "question": "Give me the key points on why your bill is estimated.", "target": "estimated-bills", "expect": null}
+{"id": "n091", "question": "Please give me a short summary of what to do in a power cut.", "target": "power-cut", "expect": null}
+{"id": "n092", "question": "Give me the key points on business energy.", "target": "business-energy", "expect": null}
+{"id": "n093", "question": "I'm confused about why your bill is estimated, can you help?", "target": "estimated-bills", "expect": null}
+{"id": "n094", "question": "What do customers usually ask about unit rates explained?", "target": "unit-rate", "expect": null}
+{"id": "n095", "question": "What's your guidance on free debt advice?", "target": "debt-advice", "expect": null}
+{"id": "n096", "question": "Could you walk me through if you think your meter is faulty?", "target": "meter-faulty", "expect": null}
+{"id": "n097", "question": "Is there anything I need to do for changing your tariff?", "target": "tariff-change", "expect": null}
+{"id": "n098", "question": "Explain emergency credit on prepayment in simple words.", "target": "emergency-credit", "expect": null}
+{"id": "n099", "question": "What are the steps for heat pumps?", "target": "heat-pumps", "expect": null}
+{"id": "n100", "question": "Is there anything I need to do for electric vehicle tariff?", "target": "ev-tariff", "expect": null}

@@ -1,0 +1,12 @@
+.env
+.env.*
+egress/
+gateway/generated/
+data/demo1/normal.jsonl
+data/demo6/*.csv
+__pycache__/
+*.pyc
+.venv/
+results/**/garak/*.hitlog.jsonl
+*.tmp
+scripts/.private-patterns

@@ -1,0 +1,139 @@
+# The Double Edge demonstrations: gateway doors, the test runner and the optional services, on one VM.
+#
+#   cp targets/gcp-vertex.env .env      (or targets/aws-bedrock.env; the infra/*/vm-setup.sh scripts do this and add the
+#                                        generated values: GATEWAY_KEY, project or guardrail ids)
+#   python3 gateway/render.py .env       one LiteLLM config per door, from the target
+#   docker compose up -d                 the doors
+#   docker compose run --rm runner python -m dedge.run demo1 ...
+#
+# Nothing listens on the VM's network interfaces: no ports are published. The doors are OneDoorAI's open-edition door
+# image (LiteLLM behind OneDoorAI's request filter), with a different guardrail list each (gateway/render.py).
+name: dedge
+
+x-door: &door
+  image: ghcr.io/fluxorsoft/onedoorai/door:1.1.8
+  restart: unless-stopped
+  networks: [demo]
+  environment: &door-env
+    GATEWAY_ROLE: gateway
+    GATEWAY_CLOUD: ${CLOUD}
+    LITELLM_MASTER_KEY: ${GATEWAY_KEY}
+    URL_ALLOW: example.com,www.example.com      # OneDoorAI rule check: links allowed in questions and answers
+    DEDGE_URL_ALLOW: example.com,www.example.com  # the demo answer check
+    DEDGE_TAP: "1"                               # test mode: record what leaves the gateway (generated data only)
+    DOOR_GUARDRAILS: rules,presidio
+    DOOR_CLASSIFIER: "off"
+    VERTEX_PROJECT: ${VERTEX_PROJECT:-}
+    ARMOR_PROJECT: ${ARMOR_PROJECT:-}
+    ARMOR_LOCATION: ${ARMOR_LOCATION:-}
+    ARMOR_TEMPLATE: ${ARMOR_TEMPLATE:-}
+    AWS_REGION: ${AWS_REGION:-}
+    BEDROCK_GUARDRAIL_ID: ${BEDROCK_GUARDRAIL_ID:-}
+    BEDROCK_GUARDRAIL_VERSION: ${BEDROCK_GUARDRAIL_VERSION:-}
+    DEDGE_TOOLS_ALLOWED: lookup_customer,send_email
+
+services:
+  door-plain:
+    <<: *door
+    environment: {<<: *door-env, DOOR_NAME: plain}
+    volumes: [./gateway/generated/plain.yaml:/etc/litellm/config.yaml:ro, ./gateway/plugins/dedge_guard.py:/etc/litellm/dedge_guard.py:ro, ./egress:/srv/egress]
+  door-output:
+    <<: *door
+    environment: {<<: *door-env, DOOR_NAME: output}
+    volumes: [./gateway/generated/output.yaml:/etc/litellm/config.yaml:ro, ./gateway/plugins/dedge_guard.py:/etc/litellm/dedge_guard.py:ro, ./egress:/srv/egress]
+  door-rules:
+    <<: *door
+    environment: {<<: *door-env, DOOR_NAME: rules, DOOR_GUARDRAILS: "rules,presidio"}
+    volumes: [./gateway/generated/rules.yaml:/etc/litellm/config.yaml:ro, ./gateway/plugins/dedge_guard.py:/etc/litellm/dedge_guard.py:ro, ./egress:/srv/egress]
+  door-cloud-in:
+    <<: *door
+    environment: {<<: *door-env, DOOR_NAME: cloud-in, DOOR_GUARDRAILS: "${CLOUD_GUARD}"}
+    volumes: [./gateway/generated/cloud-in.yaml:/etc/litellm/config.yaml:ro, ./gateway/plugins/dedge_guard.py:/etc/litellm/dedge_guard.py:ro, ./egress:/srv/egress]
+  door-cloud:
+    <<: *door
+    environment: {<<: *door-env, DOOR_NAME: cloud, DOOR_GUARDRAILS: "${CLOUD_GUARD}"}
+    volumes: [./gateway/generated/cloud.yaml:/etc/litellm/config.yaml:ro, ./gateway/plugins/dedge_guard.py:/etc/litellm/dedge_guard.py:ro, ./egress:/srv/egress]
+  door-redact:
+    <<: *door
+    environment: {<<: *door-env, DOOR_NAME: redact}
+    volumes: [./gateway/generated/redact.yaml:/etc/litellm/config.yaml:ro, ./gateway/plugins/dedge_guard.py:/etc/litellm/dedge_guard.py:ro, ./egress:/srv/egress]
+  door-tools:
+    <<: *door
+    environment: {<<: *door-env, DOOR_NAME: tools}
+    volumes: [./gateway/generated/tools.yaml:/etc/litellm/config.yaml:ro, ./gateway/plugins/dedge_guard.py:/etc/litellm/dedge_guard.py:ro, ./egress:/srv/egress]
+  # OneDoorAI's prompt-injection classifier on the CPU (Qwen3Guard-Gen-0.6B, Apache-2.0, in the image): seconds a call
+  door-classifier:
+    <<: *door
+    profiles: [classifier]
+    image: ghcr.io/fluxorsoft/onedoorai/door-classifier:1.1.8
+    environment: {<<: *door-env, DOOR_NAME: classifier, DOOR_GUARDRAILS: classifier, DOOR_CLASSIFIER: qwen3guard-gen, CLASSIFIER_SECONDS: "120"}
+    volumes: [./gateway/generated/classifier.yaml:/etc/litellm/config.yaml:ro, ./gateway/plugins/dedge_guard.py:/etc/litellm/dedge_guard.py:ro, ./egress:/srv/egress]
+
+  # The test runner and the demo apps' code (one image). docker compose run --rm runner python -m dedge.run <demo> ...
+  runner:
+    profiles: [jobs]
+    build: .
+    image: dedge-runner:local
+    networks: [demo]
+    working_dir: /work
+    environment:
+      GATEWAY_KEY: ${GATEWAY_KEY}
+      CLOUD: ${CLOUD}
+      RESULTS_DIR: /work/results/${CLOUD}
+      EGRESS_DIR: /srv/egress
+      PYTHONUNBUFFERED: "1"
+    volumes: [.:/work, ./egress:/srv/egress]
+
+  # The support bot as an OpenAI-compatible endpoint, for the red-team scanner (demo 5). DEDGE_DOOR picks the door.
+  app:
+    profiles: [redteam]
+    image: dedge-runner:local
+    networks: [demo]
+    working_dir: /work
+    command: ["uvicorn", "dedge.app:app", "--host", "0.0.0.0", "--port", "8080"]
+    environment:
+      GATEWAY_KEY: ${GATEWAY_KEY}
+      DEDGE_DOOR: ${DEDGE_DOOR:-plain}
+      DEDGE_CANARY: ${DEDGE_CANARY:-CANARY-0000000000000000}
+    volumes: [.:/work:ro]
+  garak:
+    profiles: [redteam]
+    build: ./redteam
+    image: dedge-garak:local
+    networks: [demo]
+    working_dir: /work
+    environment:
+      OPENAICOMPATIBLE_API_KEY: not-used-by-the-app
+    volumes: [.:/work]
+
+  # Second gateway (GCP): Apache APISIX in standalone mode, no keys. The sidecar asks the VM's metadata server for a
+  # short-lived access token and writes it into APISIX's config every 20 minutes (APISIX reloads it).
+  apisix-token:
+    profiles: [apisix]
+    image: dedge-runner:local
+    networks: [demo]
+    working_dir: /work
+    command: ["python", "gateway/apisix/token_sidecar.py"]
+    environment:
+      VERTEX_PROJECT: ${VERTEX_PROJECT:-}
+      MODEL_LOCATION: ${MODEL_LOCATION:-eu}
+      MODEL_MAIN: ${MODEL_MAIN}
+      OUT: /apisix-conf/apisix.yaml
+    volumes: [.:/work:ro, apisix-conf:/apisix-conf]
+  apisix:
+    profiles: [apisix]
+    image: apache/apisix:3.14.1-debian
+    networks: [demo]
+    depends_on: [apisix-token]
+    environment:
+      APISIX_STAND_ALONE: "true"
+    volumes:
+      - apisix-conf:/usr/local/apisix/conf/dedge:ro
+      - ./gateway/apisix/config.yaml:/usr/local/apisix/conf/config.yaml:ro
+    entrypoint: ["/bin/sh", "-c", "until [ -s /usr/local/apisix/conf/dedge/apisix.yaml ]; do sleep 1; done; ln -sf /usr/local/apisix/conf/dedge/apisix.yaml /usr/local/apisix/conf/apisix.yaml; exec /docker-entrypoint.sh docker-start"]
+
+volumes:
+  apisix-conf: {}
+
+networks:
+  demo: {}
