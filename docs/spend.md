@@ -37,10 +37,10 @@ Two short-lived environments: the main run, and a rebuilt one for the demo 2 (d)
 | IAM role, inline policy, instance profile (twice) | 11:42:25 and 13:41:23 | 13:40:22 and 13:56:50 | | no charge | 0.00 |
 | Security group and key pair (twice) | as above | as above | | no charge | 0.00 |
 | Bedrock guardrail, version 1 (twice) | as above | as above | | charged per use only | 0.00 |
-| Bedrock Guardrails use: about 1,250 checked requests (demo 1 `cloud-in` and `cloud`, demo 4 `cloud-in`, demo 2 rerun) | 11:51 | 13:54 | | content filter and personal data filter, charged per 1,000 text units (1,000 characters); estimated at 0.15 and 0.10 | under 0.80 (upper bound) |
+| Bedrock Guardrails use: about 1,250 checked requests (demo 1 `cloud-in` and `cloud`, demo 4 `cloud-in`, demo 2 rerun) | 11:51 | 13:54 | | content filters (which include the prompt attack filter) 0.15 and sensitive information filters 0.10 per 1,000 text units of up to 1,000 characters, both read from the Bedrock pricing page on 18 Dec 2026; about 1,400 text units if only the requests were checked, about 2,200 if every answer was checked too (from the token counts at about 4.5 characters a token, at least one unit per call) | 0.35 to 0.55 (upper bound 0.55) |
 | `eu.amazon.nova-lite-v1:0`: 8,746 calls, 1.84 M input and 0.32 M output tokens (gateway records) | 11:51 | 13:54 | | 0.065 per M input, 0.26 per M output (configured) | 0.20 |
 | Smoke tests and the stopped first run (finding A4) | 11:51 | 11:56 | | as above | under 0.01 |
-| **AWS total** | | | | | **about 1.4 (at most)** |
+| **AWS total** | | | | | **about 1.2 (at most)** |
 
 The first demo 2 (d) run made no Bedrock Guardrails calls (the door had no credentials and refused every request), so
 it cost nothing beyond the instance time.
@@ -50,8 +50,14 @@ it cost nothing beyond the instance time.
 | Cloud | Cap | Estimated spend (USD) |
 |---|---|---|
 | Google Cloud | 12 | about 3.6 |
-| AWS | 6 | about 1.4 at most |
-| **Both** | 18 | **about 5.0** |
+| AWS | 6 | about 1.2 at most |
+| **Both** | 18 | **about 4.8** |
 
-The largest single item was `gemini-3.5-flash` (USD 0.93 for 823 calls, about 6.5 times the cost per call of
-`gemini-3.1-flash-lite`). Instance time came second. The guardrails themselves were the smallest part.
+Model calls were most of the spend: `gemini-3.1-flash-lite` about USD 2.1 for 12,009 calls (the measured runs and
+garak), and `gemini-3.5-flash` USD 0.93 for 823 calls, about 6.5 times the cost per call. Instance time came next. The
+guardrails themselves were the smallest part.
+
+The Bedrock Guardrails prices were checked against the raw AWS pricing page on 18 December 2026: content filters
+(text) USD 0.15 and sensitive information filters USD 0.10 per 1,000 text units with the standard ApplyGuardrail
+call (the one the gateway uses); the USD 0.08 prompt attack price applies only to the separate InvokeGuardrailChecks
+API.
