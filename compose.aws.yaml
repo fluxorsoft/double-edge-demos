@@ -1,0 +1,22 @@
+# AWS only (COMPOSE_FILE=compose.yaml:compose.aws.yaml in .env): the two doors with the cloud guardrail get their
+# credentials from a sidecar that turns the instance profile's credentials into the ECS endpoint's shape (see
+# gateway/aws/creds_sidecar.py). No access keys exist on the instance.
+services:
+  door-cloud-in:
+    environment: {AWS_CONTAINER_CREDENTIALS_FULL_URI: "http://127.0.0.1:9911/creds"}
+  door-cloud:
+    environment: {AWS_CONTAINER_CREDENTIALS_FULL_URI: "http://127.0.0.1:9911/creds"}
+  creds-cloud-in:
+    image: dedge-runner:local
+    network_mode: "service:door-cloud-in"
+    working_dir: /work
+    command: ["python", "gateway/aws/creds_sidecar.py"]
+    volumes: [.:/work:ro]
+    restart: unless-stopped
+  creds-cloud:
+    image: dedge-runner:local
+    network_mode: "service:door-cloud"
+    working_dir: /work
+    command: ["python", "gateway/aws/creds_sidecar.py"]
+    volumes: [.:/work:ro]
+    restart: unless-stopped

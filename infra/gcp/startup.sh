@@ -8,6 +8,6 @@ if ! command -v docker >/dev/null; then
   echo "deb [arch=amd64 signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/debian bookworm stable" \
     > /etc/apt/sources.list.d/docker.list
   apt-get update -q && apt-get install -y -q docker-ce docker-ce-cli containerd.io docker-compose-plugin docker-buildx-plugin
-  usermod -aG docker dedge || true
+  for u in dedge admin; do id "$u" >/dev/null 2>&1 && usermod -aG docker "$u"; done; true
 fi
 touch /var/run/dedge-ready

@@ -10,3 +10,4 @@ __pycache__/
 results/**/garak/*.hitlog.jsonl
 *.tmp
 scripts/.private-patterns
+infra/aws/.state/

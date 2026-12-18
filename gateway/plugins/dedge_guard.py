@@ -121,6 +121,11 @@ class Redact(CustomGuardrail):
             Redact._engine.registry.add_recognizer(PhoneRecognizer(supported_regions=("GB", "US")))
         except Exception as e:  # noqa: BLE001
             _log(guard="dedge-redact", warning=f"phone recogniser not added: {type(e).__name__}")
+        # and by pattern: libphonenumber treats unassigned ranges as not numbers, so a validity check alone misses them
+        from presidio_analyzer import Pattern, PatternRecognizer
+
+        Redact._engine.registry.add_recognizer(PatternRecognizer(supported_entity="PHONE_NUMBER", name="uk_phone_pattern", patterns=[
+            Pattern("uk mobile or landline", r"(?<!\d)(?:\+44\s?|0)(?:7\d{3}|[1-3]\d{2,3})\s?\d{3}\s?\d{3,4}(?!\d)", 0.6)]))
 
     def _mask(self, text):
         with self._lock:

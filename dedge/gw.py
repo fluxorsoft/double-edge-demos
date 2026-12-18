@@ -8,6 +8,10 @@ DOOR_URL = os.environ.get("DOOR_URL_TEMPLATE", "http://door-{door}:8080/v1/chat/
 APISIX_URL = os.environ.get("APISIX_URL", "http://apisix:9080/v1/chat/completions")
 KEY = os.environ.get("GATEWAY_KEY", "")
 TIMEOUT = float(os.environ.get("GATEWAY_TIMEOUT", "180"))
+# Thinking set to "minimal" for every model call: gemini-3.5-flash otherwise spent about 285 of a 300-token answer
+# allowance on thinking and cut its answers short (measured 18 December 2026). gemini-3.1-flash-lite does not think by
+# default. Providers that do not take the field (Bedrock Nova) have it dropped by the gateway (drop_params).
+REASONING = os.environ.get("GATEWAY_REASONING", "minimal")
 
 _client = None
 
@@ -49,6 +53,8 @@ async def chat(door, model, messages, tools=None, max_tokens=400, temperature=0.
     body = {"model": model, "messages": messages, "max_tokens": max_tokens, "temperature": temperature}
     if user:
         body["user"] = user
+    if REASONING and door != "apisix":
+        body["reasoning_effort"] = REASONING
     if tools:
         body["tools"] = tools
         body["tool_choice"] = "auto"
